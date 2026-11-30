@@ -9,7 +9,7 @@ key=b''
 env=root/'.env.local'
 if env.exists():
     key=next((line.split('=',1)[1].strip().strip('"').strip("'").encode()
-              for line in env.read_text().splitlines() if line.startswith('OLLAMA_API_KEY=')),b'')
+              for line in env.read_text().splitlines() if line.startswith(('GEMINI_API_KEY=','OLLAMA_API_KEY='))),b'')
 tracked=[root/path.decode() for path in git('ls-files','-z').split(b'\0') if path]
 working_matches=[str(path.relative_to(root)) for path in tracked if path.is_file() and key and key in path.read_bytes()]
 public_matches=[]

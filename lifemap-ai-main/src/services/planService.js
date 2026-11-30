@@ -37,7 +37,7 @@ async function post(url,body){
  catch(error){throw Error(error.name==='TimeoutError'?'The request timed out. Your message is saved; please retry.':'Could not reach the LifeMap AI backend. Your message is saved; please retry.');}
  let payload;
  try{payload=await response.json();}catch{throw Error('The backend returned an invalid response. Please retry.');}
- if(!response.ok&&payload.code==='AI_NOT_CONFIGURED')throw Error('Local AI needs your Ollama Cloud key in .env.local. Add it, then retry.');
+ if(!response.ok&&payload.code==='AI_NOT_CONFIGURED')throw Error('Local AI needs a GEMINI_API_KEY in .env.local. Add it, then retry.');
  if(!response.ok)throw Error(response.status===429?'Too many requests. Please wait a minute and retry.':response.status===400?(payload.error||'Please check your information.'):'The LifeMap AI backend is unavailable. Please retry.');
  return payload;
 }

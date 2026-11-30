@@ -21,6 +21,45 @@ OLLAMA_MODEL = os.environ.get("LIFEMAP_OLLAMA_MODEL", "gemma4:31b" if IS_VERCEL 
 OLLAMA_URL = os.environ.get(
     "LIFEMAP_OLLAMA_URL", "https://ollama.com/api/chat" if IS_VERCEL else "http://127.0.0.1:11434/api/chat"
 )
+# Google Gemini (free tier) is used whenever GEMINI_API_KEY is set; Ollama stays as the local fallback.
+GEMINI_MODEL = os.environ.get("LIFEMAP_GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+
+def _gemini_key() -> str:
+    return os.environ.get("GEMINI_API_KEY", "").strip()
+
+
+def _gemini_chat(messages: List[dict], *, json_mode: bool = False, timeout: int = 90) -> dict:
+    """Send OpenAI/Ollama-style messages to Gemini and return an Ollama-shaped response."""
+    system = "\n\n".join(m["content"] for m in messages if m.get("role") == "system" and m.get("content"))
+    contents: List[dict] = []
+    for m in messages:
+        if m.get("role") not in ("user", "assistant") or not isinstance(m.get("content"), str):
+            continue
+        role = "model" if m["role"] == "assistant" else "user"
+        if contents and contents[-1]["role"] == role:
+            contents[-1]["parts"][0]["text"] += "\n\n" + m["content"]
+        else:
+            contents.append({"role": role, "parts": [{"text": m["content"]}]})
+    if not contents or contents[0]["role"] != "user":
+        contents.insert(0, {"role": "user", "parts": [{"text": "Hello."}]})
+    body: Dict[str, Any] = {"contents": contents, "generationConfig": {"temperature": 0.4}}
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
+    if json_mode:
+        body["generationConfig"]["responseMimeType"] = "application/json"
+    request = Request(
+        GEMINI_URL.format(model=GEMINI_MODEL),
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json", "x-goog-api-key": _gemini_key()},
+        method="POST",
+    )
+    with urlopen(request, timeout=timeout) as response:
+        result = json.loads(response.read().decode("utf-8"))
+    parts = ((result.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+    text = "".join(part.get("text", "") for part in parts if isinstance(part, dict))
+    return {"message": {"role": "assistant", "content": text}}
 
 # 1. Define the shared data contract verbatim from the workflow document
 class LifeNeedsProfile(BaseModel):
@@ -131,7 +170,7 @@ def get_demo_profile() -> Dict[str, Any]:
     return dict(DEMO_PROFILE, childrenAges=list(DEMO_PROFILE["childrenAges"]))
 
 def _educational_reply(message: str, conversation: Optional[List[dict]] = None, context: Optional[dict] = None) -> str:
-    """Send a chat request to the configured local or cloud Ollama service."""
+    """Send a chat request to Gemini (when GEMINI_API_KEY is set) or the configured Ollama service."""
     if not isinstance(message, str) or not message.strip():
         raise ValueError("A non-empty message is required.")
 
@@ -178,6 +217,17 @@ def _educational_reply(message: str, conversation: Optional[List[dict]] = None, 
             })
     if not conversation or messages[-1].get("content") != message:
         messages.append({"role": "user", "content": message})
+
+    if _gemini_key():
+        try:
+            reply = _message_content(_gemini_chat(messages, timeout=120)).strip()
+        except HTTPError as error:
+            raise RuntimeError(f"Gemini returned HTTP {error.code}.") from error
+        except (URLError, TimeoutError) as error:
+            raise RuntimeError("Could not reach the Gemini API.") from error
+        if not reply:
+            raise RuntimeError("Gemini returned an empty chat response.")
+        return reply
 
     headers = {"Content-Type": "application/json"}
     api_key = os.environ.get("OLLAMA_API_KEY")
@@ -280,6 +330,11 @@ def _extract_direct_answer(
 
 
 def _chat(messages: List[dict], *, json_mode: bool = False) -> str:
+    if _gemini_key():
+        try:
+            return _message_content(_gemini_chat(messages, json_mode=json_mode))
+        except (HTTPError, URLError, TimeoutError) as error:
+            raise RuntimeError("The AI service is unavailable. Please try again.") from error
     chat_options = {"model": OLLAMA_MODEL, "messages": messages, "stream": False}
     if json_mode and urlparse(OLLAMA_URL).hostname != "ollama.com":
         chat_options["format"] = "json"

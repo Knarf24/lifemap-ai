@@ -9,7 +9,7 @@ def load_local_environment():
     """Optional ignored local settings; deployed environment values take priority."""
     path = ROOT / '.env.local'
     if path.exists():
-        allowed = {'OLLAMA_API_KEY', 'LIFEMAP_OLLAMA_URL', 'LIFEMAP_OLLAMA_MODEL',
+        allowed = {'GEMINI_API_KEY', 'LIFEMAP_GEMINI_MODEL', 'OLLAMA_API_KEY', 'LIFEMAP_OLLAMA_URL', 'LIFEMAP_OLLAMA_MODEL',
                    'LIFEMAP_ALLOWED_ORIGINS'}
         for line in path.read_text().splitlines():
             key, separator, value = line.partition('=')
