@@ -22,7 +22,9 @@ OLLAMA_URL = os.environ.get(
     "LIFEMAP_OLLAMA_URL", "https://ollama.com/api/chat" if IS_VERCEL else "http://127.0.0.1:11434/api/chat"
 )
 # Google Gemini (free tier) is used whenever GEMINI_API_KEY is set; Ollama stays as the local fallback.
-GEMINI_MODEL = os.environ.get("LIFEMAP_GEMINI_MODEL", "gemini-2.5-flash")
+# "-latest" aliases follow Google's current Flash models, so a retired version can't break the app.
+GEMINI_MODEL = os.environ.get("LIFEMAP_GEMINI_MODEL", "gemini-flash-latest")
+GEMINI_FALLBACK_MODEL = "gemini-flash-lite-latest"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
@@ -57,14 +59,22 @@ def _gemini_chat(messages: List[dict], *, json_mode: bool = False, timeout: int 
         body["systemInstruction"] = {"parts": [{"text": system}]}
     if json_mode:
         body["generationConfig"]["responseMimeType"] = "application/json"
-    request = Request(
-        GEMINI_URL.format(model=GEMINI_MODEL),
-        data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": _gemini_key()},
-        method="POST",
-    )
-    with urlopen(request, timeout=timeout) as response:
-        result = json.loads(response.read().decode("utf-8"))
+    result = None
+    for model in dict.fromkeys([GEMINI_MODEL, GEMINI_FALLBACK_MODEL]):
+        request = Request(
+            GEMINI_URL.format(model=model),
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": _gemini_key()},
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                result = json.loads(response.read().decode("utf-8"))
+            break
+        except HTTPError as error:
+            # 404 = model retired or unavailable to this key: try the fallback model once.
+            if error.code != 404 or model == GEMINI_FALLBACK_MODEL:
+                raise
     parts = ((result.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
     text = "".join(part.get("text", "") for part in parts if isinstance(part, dict))
     return {"message": {"role": "assistant", "content": text}}

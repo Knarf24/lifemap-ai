@@ -37,6 +37,20 @@ class GeminiTests(unittest.TestCase):
              patch.object(AI_interact, "urlopen", return_value=FakeResponse("Term life covers a set period.")):
             self.assertEqual(AI_interact._educational_reply("What is term life?"), "Term life covers a set period.")
 
+    def test_retired_model_falls_back_once(self):
+        from urllib.error import HTTPError
+        import io
+        calls = []
+        def fake(request, timeout=0):
+            calls.append(request.full_url)
+            if len(calls) == 1:
+                raise HTTPError(request.full_url, 404, "Not Found", {}, io.BytesIO(b'{"error":{"message":"gone"}}'))
+            return FakeResponse("ok")
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch.object(AI_interact, "urlopen", side_effect=fake):
+            self.assertEqual(AI_interact._chat([{"role": "user", "content": "x"}]), "ok")
+        self.assertIn(AI_interact.GEMINI_MODEL, calls[0])
+        self.assertIn(AI_interact.GEMINI_FALLBACK_MODEL, calls[1])
+
     def test_falls_back_to_ollama_without_key(self):
         class Ollama(FakeResponse):
             def __init__(self): self.body = b'{"message":{"content":"from ollama"}}'

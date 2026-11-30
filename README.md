@@ -3,7 +3,7 @@
 > **About this copy.** LifeMap AI was built by a team at codeLinc 11 (Lincoln Financial, Greensboro NC, October 3 to 4, 2026). The original repository is [ArnavShergill/CodeLinc-11-2026-Project](https://github.com/ArnavShergill/CodeLinc-11-2026-Project); the full commit history is kept here so every teammate's work stays credited. Frank Ncube was the team's backend developer, connecting the backend to the frontend and integrating the AI. This copy uses Google's Gemini API for the AI features.
 
 ### AI setup (Gemini)
-Set `GEMINI_API_KEY` (a free key from Google AI Studio) in `.env.local` for local runs, or as an environment variable on Vercel. `LIFEMAP_GEMINI_MODEL` optionally overrides the default `gemini-2.5-flash`. Without a Gemini key the app falls back to the Ollama settings described below. Never commit a key.
+Set `GEMINI_API_KEY` (a free key from Google AI Studio) in `.env.local` for local runs, or as an environment variable on Vercel. `LIFEMAP_GEMINI_MODEL` optionally overrides the default `gemini-flash-latest` (falls back to `gemini-flash-lite-latest` if a model is unavailable). Without a Gemini key the app falls back to the Ollama settings described below. Never commit a key.
 
 [Shared website](https://arnavshergill.github.io/CodeLinc-11-2026-Project/) · [Vercel website and AI backend](https://lifemap-ai-live.vercel.app)
 
