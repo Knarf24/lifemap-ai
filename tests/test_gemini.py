@@ -51,6 +51,19 @@ class GeminiTests(unittest.TestCase):
         self.assertIn(AI_interact.GEMINI_MODEL, calls[0])
         self.assertIn(AI_interact.GEMINI_FALLBACK_MODEL, calls[1])
 
+    def test_busy_model_falls_back_once(self):
+        from urllib.error import HTTPError
+        import io
+        calls = []
+        def fake(request, timeout=0):
+            calls.append(request.full_url)
+            if len(calls) == 1:
+                raise HTTPError(request.full_url, 503, "Unavailable", {}, io.BytesIO(b'{"error":{"message":"busy"}}'))
+            return FakeResponse("ok")
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch.object(AI_interact, "urlopen", side_effect=fake):
+            self.assertEqual(AI_interact._chat([{"role": "user", "content": "x"}]), "ok")
+        self.assertEqual(len(calls), 2)
+
     def test_falls_back_to_ollama_without_key(self):
         class Ollama(FakeResponse):
             def __init__(self): self.body = b'{"message":{"content":"from ollama"}}'
