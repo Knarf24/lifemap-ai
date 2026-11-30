@@ -49,6 +49,16 @@ def allow_request(client, now=None):
         return True
 
 
+def _log_ai_failure(error: BaseException) -> None:
+    """Log the failure type and cause for the host's logs; never messages, profiles or keys."""
+    import sys
+    chain = []
+    while error is not None and len(chain) < 4:
+        chain.append(f"{type(error).__name__}: {str(error)[:300]}")
+        error = error.__cause__ or error.__context__
+    print("AI request failed -> " + " <- ".join(chain), file=sys.stderr, flush=True)
+
+
 class LifeMapAPIHandler(BaseHTTPRequestHandler):
     def _send_json(self, status: int, payload: dict) -> None:
         body = json.dumps(payload).encode("utf-8")
@@ -123,7 +133,8 @@ class LifeMapAPIHandler(BaseHTTPRequestHandler):
                 self._send_json(200, result)
             except ValueError as error:
                 self._send_json(400, {"error": str(error)})
-            except Exception:
+            except Exception as error:
+                _log_ai_failure(error)
                 self._send_json(502, {"error": "We couldn't prepare this step. Please retry."})
             return
         message = payload.get("message")
@@ -162,14 +173,18 @@ class LifeMapAPIHandler(BaseHTTPRequestHandler):
             self._send_json(200, result)
         except ValueError as error:
             self._send_json(400, {"error": str(error)})
-        except Exception:
+        except Exception as error:
+            _log_ai_failure(error)
             self._send_json(502, {"error": "The AI service is unavailable. Please retry your message."})
         finally:
             _ai_slots.release()
 
     def do_GET(self) -> None:
         if self.path == "/api/health":
-            self._send_json(200, {"status": "ok"})
+            # Reports which AI provider is configured (never the key itself).
+            provider = "gemini" if os.environ.get("GEMINI_API_KEY", "").strip() else (
+                "ollama-cloud" if os.environ.get("OLLAMA_API_KEY") else "none")
+            self._send_json(200, {"status": "ok", "ai": provider})
             return
         self._send_json(404, {"error": "Endpoint not found."})
 

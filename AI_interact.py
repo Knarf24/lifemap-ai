@@ -30,6 +30,14 @@ def _gemini_key() -> str:
     return os.environ.get("GEMINI_API_KEY", "").strip()
 
 
+def _gemini_error(error: HTTPError) -> str:
+    """Google's error message (it never contains the key)."""
+    try:
+        return json.loads(error.read().decode("utf-8", "replace")).get("error", {}).get("message", "")[:300]
+    except Exception:
+        return str(error.reason)[:300]
+
+
 def _gemini_chat(messages: List[dict], *, json_mode: bool = False, timeout: int = 90) -> dict:
     """Send OpenAI/Ollama-style messages to Gemini and return an Ollama-shaped response."""
     system = "\n\n".join(m["content"] for m in messages if m.get("role") == "system" and m.get("content"))
@@ -222,7 +230,7 @@ def _educational_reply(message: str, conversation: Optional[List[dict]] = None, 
         try:
             reply = _message_content(_gemini_chat(messages, timeout=120)).strip()
         except HTTPError as error:
-            raise RuntimeError(f"Gemini returned HTTP {error.code}.") from error
+            raise RuntimeError(f"Gemini returned HTTP {error.code}: {_gemini_error(error)}") from error
         except (URLError, TimeoutError) as error:
             raise RuntimeError("Could not reach the Gemini API.") from error
         if not reply:
@@ -333,7 +341,9 @@ def _chat(messages: List[dict], *, json_mode: bool = False) -> str:
     if _gemini_key():
         try:
             return _message_content(_gemini_chat(messages, json_mode=json_mode))
-        except (HTTPError, URLError, TimeoutError) as error:
+        except HTTPError as error:
+            raise RuntimeError(f"Gemini returned HTTP {error.code}: {_gemini_error(error)}") from error
+        except (URLError, TimeoutError) as error:
             raise RuntimeError("The AI service is unavailable. Please try again.") from error
     chat_options = {"model": OLLAMA_MODEL, "messages": messages, "stream": False}
     if json_mode and urlparse(OLLAMA_URL).hostname != "ollama.com":
