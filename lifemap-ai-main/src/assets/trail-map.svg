@@ -1,0 +1,11 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800' viewBox='0 0 1200 800' fill='none'>
+<g stroke='#ffffff' stroke-opacity='.07' stroke-width='1.3'>
+<path d='M-50 120c200-90 380 80 600 0s420-60 700 10'/><path d='M-50 210c200-90 380 80 600 0s420-60 700 10'/><path d='M-50 300c200-90 380 80 600 0s420-60 700 10'/>
+<path d='M-50 390c200-90 380 80 600 0s420-60 700 10'/><path d='M-50 480c200-90 380 80 600 0s420-60 700 10'/><path d='M-50 570c200-90 380 80 600 0s420-60 700 10'/>
+<path d='M-50 660c200-90 380 80 600 0s420-60 700 10'/><path d='M-50 750c200-90 380 80 600 0s420-60 700 10'/>
+<ellipse cx='960' cy='180' rx='120' ry='60'/><ellipse cx='960' cy='180' rx='80' ry='38'/><ellipse cx='960' cy='180' rx='40' ry='18'/>
+<ellipse cx='200' cy='620' rx='140' ry='70'/><ellipse cx='200' cy='620' rx='90' ry='44'/>
+</g>
+<path d='M60 780C220 700 300 640 420 600S640 520 760 400 980 230 1160 120' stroke='#e3922b' stroke-opacity='.55' stroke-width='3' stroke-dasharray='10 12' stroke-linecap='round'/>
+<g fill='#e3922b' fill-opacity='.8'><circle cx='420' cy='600' r='6'/><circle cx='760' cy='400' r='6'/><circle cx='1160' cy='120' r='7'/></g>
+</svg>
