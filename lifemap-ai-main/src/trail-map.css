@@ -1,0 +1,43 @@
+/*
+  Trail Map theme (Frank's copy): map paper, deep navy, amber route lines, mono labels.
+  Loaded after lifemap.css; it re-points the design tokens and adds a few signature touches.
+*/
+:root{--canvas:#eef1ea;--surface:#fbfcf8;--sunken:#e3e8df;--ink:#14284b;--ink-2:#34466a;--muted:#5c6a80;
+--teal-950:#0b1a33;--teal-900:#14284b;--teal-700:#1f3d6e;--teal-600:#2a5190;--teal-100:#dde5f1;--teal-50:#e9eef6;
+--clay:#e3922b;--clay-100:#fbeed8;--amber:#e3922b;--amber-soft:#f2b65e;
+--line:rgba(20,40,75,.12);--line-strong:rgba(20,40,75,.24);
+--shadow-sm:0 0 0 1px var(--line),0 1px 2px rgba(20,40,75,.05);--shadow-md:0 0 0 1px var(--line),0 8px 22px -8px rgba(20,40,75,.22);
+--focus:0 0 0 3px rgba(227,146,43,.35);--radius-sm:4px;--radius-md:6px;--radius-lg:8px;
+--font-serif:'Fraunces',Georgia,serif;--font-sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace}
+body,body:has(.landing-teal),.app-shell,.app-shell .workspace{background-color:var(--canvas);
+background-image:linear-gradient(rgba(20,40,75,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,40,75,.045) 1px,transparent 1px);background-size:32px 32px}
+/* App shell */
+.app-shell .sidebar{background:#14284b url("assets/trail-map.svg") 30% 100%/700px auto no-repeat}
+.app-shell .sidebar nav a,.app-shell .sidebar-bottom button{font-family:var(--font-mono);font-size:13px;letter-spacing:.01em;border-radius:0}
+.app-shell .sidebar nav a[aria-current]{background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 3px 0 0 var(--amber)}
+.app-shell .sidebar .logo{background:var(--amber);color:#14284b}
+.app-shell h1,.app-shell .page-heading h1,.app-shell .page-learn .learning-path h1{font-weight:600;letter-spacing:-.02em}
+.button.primary,.send{background:#14284b;border-radius:4px}
+.button.primary:hover,.send:hover{background:#1f3d6e}
+.button.secondary,.chip,.tabs,.tabs button{border-radius:4px}
+.lesson-card.selected{background:#14284b;box-shadow:6px 6px 0 var(--amber)}
+.welcome-card .feature-icon,.lesson-card .icon,.review-rows .icon,.profile-row .icon{color:#b86b10}
+.lesson-card,.welcome-card,.chart-card,.scenario,.review-rows,.ask-bar{border-radius:6px}
+.page-learn .learning-path p strong,.lesson-card .lesson-card-bottom{font-family:var(--font-mono)}
+/* Landing */
+.landing-teal{border-radius:10px}
+.landing-teal,.landing-teal .hero{background:#14284b}
+.landing-teal .hero:before{background:linear-gradient(180deg,rgba(11,26,51,0) 0%,rgba(11,26,51,.25) 55%,rgba(11,26,51,.85) 100%)}
+.scenic-background{background:#14284b url("assets/trail-map.svg") center/cover no-repeat}
+.landing-teal .public-nav{border-radius:6px;background:rgba(251,252,248,.96)}
+.landing-teal .logo{background:var(--amber);color:#14284b}
+.landing-teal .logo .icon{stroke:#14284b}
+.landing-teal .nav-actions .primary,.landing-teal .nav-actions .primary:hover{background:#14284b;border-radius:4px}
+.landing-teal .hero-pill{font-family:var(--font-mono);border-radius:4px}
+.landing-teal .hero h1{font-family:var(--font-serif);font-weight:600;letter-spacing:-.02em}
+.landing-teal .hero h1 em{color:var(--amber-soft);font-style:italic}
+.landing-teal .hero-actions .button{border-radius:4px}
+.landing-teal .hero-actions .primary{background:var(--amber);color:#14284b}
+.landing-teal .hero-actions .primary:hover{background:var(--amber-soft)}
+.landing-teal .benefits .feature-icon{color:var(--amber-soft);border-color:rgba(242,182,94,.35)}
+.app-shell .app-topbar{background:rgba(238,241,234,.92)}
