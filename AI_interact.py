@@ -72,8 +72,9 @@ def _gemini_chat(messages: List[dict], *, json_mode: bool = False, timeout: int 
                 result = json.loads(response.read().decode("utf-8"))
             break
         except HTTPError as error:
-            # 404 = model retired or unavailable to this key: try the fallback model once.
-            if error.code != 404 or model == GEMINI_FALLBACK_MODEL:
+            # 404 = model retired for this key; 429/500/503 = model busy or overloaded.
+            # Either way, try the lighter fallback model once.
+            if error.code not in (404, 429, 500, 503) or model == GEMINI_FALLBACK_MODEL:
                 raise
     parts = ((result.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
     text = "".join(part.get("text", "") for part in parts if isinstance(part, dict))
