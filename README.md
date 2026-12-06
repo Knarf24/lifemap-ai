@@ -22,6 +22,17 @@ LifeMap collects confirmed planning details through conversational intake and pr
 - A short informational notice explains AI processing; chat sends immediately without a checkbox. Clear my details removes the in-tab profile and conversation. Reload resets financial planning details. End session clears the in-tab planning session.
 - Server validation limits message length, conversation size, profile values, and request-body size. Review and scenarios require the same eight calculator inputs; optional context can remain blank, with omitted rates using the existing 2% inflation / 5% return defaults. Provider errors and visitor addresses are excluded from application logs. Per-instance limits allow up to 20 requests per minute per client and four concurrent model requests. Distributed rate limiting is not provided by this in-memory guard; configure a hosting-edge rule before relying on a global limit.
 
+## How it fits together
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/architecture-dark.svg">
+  <img src="docs/architecture/architecture-light.svg" alt="Architecture diagram of LifeMap AI: the visitor uses the web app hosted on Vercel, which posts to one Python API handler with size and rate limits; it routes chat and intake to the AI layer (Google Gemini, with Ollama as a fallback), lessons to learning.py, and calculations to the team reference calculator." width="640">
+</picture>
+
+The web app sends every request to one Python API handler, which checks limits and routes it. Chat, intake and lessons go to the AI layer, which calls Google Gemini. All coverage numbers come from the team's reference calculator, never from the AI.
+Every box is linked to the code it describes in the [interactive version](https://frank-ncube-portfolio.vercel.app/architecture/lifemap-ai.html).
+The diagram was made with [Archify](https://github.com/tt-a1i/archify) from `docs/architecture/architecture.archify.json`, checked against commit `db31c43`.
+
 ## Local development
 
 Requires Python 3.12 or newer. From a fresh clone:
