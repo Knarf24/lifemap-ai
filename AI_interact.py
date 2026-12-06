@@ -7,7 +7,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from urllib.parse import urlparse
 
-from pydantic import BaseModel, Field
+from profile_schema import LifeNeedsProfile, clean_profile
 
 try:
     import ollama
@@ -79,23 +79,6 @@ def _gemini_chat(messages: List[dict], *, json_mode: bool = False, timeout: int 
     parts = ((result.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
     text = "".join(part.get("text", "") for part in parts if isinstance(part, dict))
     return {"message": {"role": "assistant", "content": text}}
-
-# 1. Define the shared data contract verbatim from the workflow document
-class LifeNeedsProfile(BaseModel):
-    annualIncome: Optional[float] = None
-    spouseAnnualIncome: Optional[float] = None
-    numberOfDependents: Optional[int] = None
-    childrenAges: Optional[List[int]] = Field(default_factory=list)
-    mortgageBalance: Optional[float] = None
-    otherDebt: Optional[float] = None
-    finalExpenses: Optional[float] = None
-    desiredAnnualIncome: Optional[float] = None
-    incomeReplacementYears: Optional[int] = None
-    collegeFundingNeed: Optional[float] = None
-    existingLifeInsurance: Optional[float] = None
-    availableAssets: Optional[float] = None
-    inflationRate: Optional[float] = None
-    investmentReturnRate: Optional[float] = None
 
 
 # Development-only synthetic values; not Lincoln-provided customer data.
@@ -377,7 +360,6 @@ def extract_profile_data(
     Takes natural language input, processes it through Ollama,
     and returns a strictly formatted dictionary for the backend calculator.
     """
-    from chat_features import clean_profile
     existing_profile = _validated_profile(clean_profile(current_profile_state or {}))
     rate_updates = conversational_rate_updates(user_input, current_field)
     if current_field in RATE_FIELDS:
@@ -542,7 +524,6 @@ def chat_turn(message: str, conversation: Optional[List[dict]] = None, context: 
 
     No process-global customer state; requests remain compatible with serverless hosting.
     """
-    from chat_features import clean_profile
     from calculator_bridge import calculate
     if not isinstance(message, str):
         raise ValueError("A non-empty message is required.")

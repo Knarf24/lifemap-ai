@@ -4,7 +4,7 @@ Replace calculate_life_needs at this boundary when the Lincoln integration lands
 """
 import math
 from back_end import calculate_life_needs
-from chat_features import clean_profile
+from profile_schema import clean_profile
 
 SCENARIO_FIELDS = {
     'child': {'numberOfDependents', 'collegeFundingNeed', 'desiredAnnualIncome'},
